@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: "class",
@@ -16,17 +16,19 @@
           fontFamily: {
             sans: ["'Noto Sans Thai'", "sans-serif"],
             display: ["'Chakra Petch'", "'Noto Sans Thai'", "sans-serif"],
-            mono: ["'JetBrains Mono'", "monospace"]
+            mono: ["'JetBrains Mono'", "monospace"],
           },
           colors: {
             cyber: {
-              bg: "#07090f",
-              panel: "#0d121d",
-              card: "#111827",
-              border: "#1e293b",
-              cyan: "#00f0ff",
-              pink: "#ff2a85",
-              lime: "#00ff88"
+              bg: "#090b10",
+              surface: "#111520",
+              card: "#151a28",
+              border: "#252d42",
+              accent: "#00f0ff",
+              accent2: "#7c3aed",
+              success: "#10b981",
+              warn: "#f59e0b",
+              danger: "#ef4444"
             }
           }
         }
@@ -35,351 +37,263 @@
   </script>
   <style>
     body {
-      background-color: #07090f;
-      color: #f8fafc;
+      background-color: #090b10;
+      color: #f1f5f9;
       background-image:
         radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(255, 42, 133, 0.08), transparent 35%),
-        linear-gradient(to bottom, rgba(13, 18, 29, 0.4), rgba(7, 9, 15, 0.95));
+        radial-gradient(circle at 85% 20%, rgba(124, 58, 237, 0.10), transparent 40%);
       min-height: 100vh;
     }
-    .cyber-grid {
-      background-size: 32px 32px;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    .glass-panel {
+      background: rgba(17, 21, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(37, 45, 66, 0.9);
     }
-    .glow-cyan {
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.14);
+    .script-code {
+      max-height: 210px;
+      overflow: auto;
+      scrollbar-width: thin;
     }
-    .code-scroll::-webkit-scrollbar {
+    .script-code::-webkit-scrollbar,
+    ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
-    .code-scroll::-webkit-scrollbar-thumb {
-      background: #334155;
+    ::-webkit-scrollbar-thumb {
+      background: #2c3652;
       border-radius: 9999px;
     }
   </style>
 </head>
-<body class="cyber-grid selection:bg-cyan-400 selection:text-slate-950">
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/40 bg-cyan-500/10 text-cyan-300 font-mono font-bold text-sm">
-          &gt;_
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-cyber-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400/20 to-violet-600/30 border border-cyan-400/40 flex items-center justify-center shadow-lg shadow-cyan-500/10">
+          <span class="font-display font-bold text-lg text-cyan-300">&lt;/&gt;</span>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-display text-lg font-bold tracking-wider text-white truncate">BETA SCRIPT HUB</span>
-            <span id="adminBadge" class="hidden rounded-md border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
-              ADMIN
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display font-bold text-xl sm:text-2xl tracking-wider text-white">BETA SCRIPT HUB</h1>
+            <span id="syncBadge" class="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="syncText">กำลังเชื่อมต่อ Firestore...</span>
             </span>
           </div>
-          <p id="syncStatusText" class="truncate text-xs text-slate-400">
-            โหมดทดลอง (ใส่ firebaseConfig เพื่อแชร์ให้คนอื่นเห็นสด)
-          </p>
+          <p id="syncSubtext" class="text-xs text-slate-400">ศูนย์รวมสคริปต์อัปเดตสดแบบเรียลไทม์สำหรับผู้เล่น</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button
-          id="addScriptBtn"
-          type="button"
-          onclick="openAddModal()"
-          class="hidden items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
-        >
-          <span>+ เพิ่มสคริปต์</span>
-        </button>
-
-        <button
-          id="adminActionBtn"
-          type="button"
-          onclick="handleAdminButton()"
-          class="flex items-center gap-1.5 rounded-xl border border-cyan-400/40 bg-cyan-500/10 px-3.5 py-2 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/20"
-        >
-          <span id="adminBtnLabel">แอดมิน</span>
+      <div class="flex items-center gap-2.5">
+        <span id="adminStatusPill" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          ADMIN UNLOCKED
+        </span>
+        <button id="adminToggleBtn" onclick="handleAdminButtonClick()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600/70 transition cursor-pointer">
+          เข้าสู่โหมดแอดมิน
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="mx-auto max-w-6xl px-4 py-6 space-y-6">
-    <!-- Hero -->
-    <section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 sm:p-7 glow-cyan">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div class="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
-          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>อัปเดตสดโดยแอดมิน • คัดลอกโค้ดได้ทันที</span>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Admin Panel (Hidden until unlocked) -->
+    <section id="adminPanel" class="hidden glass-panel rounded-2xl p-5 sm:p-6 border border-cyan-500/30 shadow-xl shadow-cyan-950/20">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-cyber-border">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-cyan-300">แผงควบคุมแอดมิน — เพิ่ม / จัดการสคริปต์</h2>
+          <p class="text-xs text-slate-400 mt-0.5">สคริปต์ที่เพิ่มหรือลบจะอัปเดตไปยังหน้าเว็บของผู้เล่นทุกคนทันที</p>
         </div>
-
-        <!-- Creator Social Buttons (TikTok & YouTube) -->
-        <div class="flex items-center gap-2">
-          <a
-            id="creatorTiktokLink"
-            href="https://www.tiktok.com/@.jk1469"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-pink-500/40 bg-pink-500/15 px-3 py-1.5 text-xs font-semibold text-pink-300 transition hover:bg-pink-500/25"
-          >
-            <span>TikTok</span>
-          </a>
-          <a
-            id="creatorYoutubeLink"
-            href="https://www.youtube.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/25"
-          >
-            <span>YouTube</span>
-          </a>
-        </div>
-      </div>
-
-      <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-wide text-white">
-        รวมสคริปต์โปรของ <span class="text-cyan-400">BETA</span> ครบจบในที่เดียว
-      </h1>
-      <p class="mt-2 max-w-2xl text-sm text-slate-300 leading-relaxed">
-        ค้นหาสคริปต์ตามชื่อเกมหรือฟีเจอร์ กรองเฉพาะสายไม่ใช้คีย์ (No Key) กดปุ่มคัดลอกแล้วนำไปรันใน Executor ได้ทันที
-      </p>
-
-      <!-- Search & Filter -->
-      <div class="mt-5 flex flex-col sm:flex-row gap-3">
-        <div class="relative flex-1">
-          <input
-            id="searchInput"
-            type="text"
-            oninput="renderScripts()"
-            placeholder="ค้นหาชื่อสคริปต์, ชื่อเกม หรือฟีเจอร์ เช่น Auto"
-            class="w-full rounded-xl border border-slate-700/90 bg-slate-950/90 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-400"
-          />
-        </div>
-        <button
-          id="noKeyFilterBtn"
-          type="button"
-          onclick="toggleNoKeyFilter()"
-          class="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950/90 px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-emerald-400/50 hover:text-emerald-300"
-        >
-          <span id="noKeyDot" class="h-2.5 w-2.5 rounded-full bg-slate-500"></span>
-          <span>เฉพาะไม่ใช้คีย์ (No Key)</span>
+        <button onclick="lockAdminMode()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer">
+          ออกจากโหมดแอดมิน
         </button>
       </div>
 
-      <!-- Category Tabs -->
-      <div id="categoryTabs" class="mt-4 flex flex-wrap gap-2"></div>
+      <form id="scriptForm" onsubmit="handleAddScript(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ชื่อเกม *</label>
+          <input id="gameNameInput" type="text" required placeholder="เช่น Blox Fruits, King Legacy, Pet Simulator 99"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ชื่อสคริปต์ *</label>
+          <input id="scriptTitleInput" type="text" required placeholder="เช่น Auto Farm + Fast Attack + ESP"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">เวอร์ชัน</label>
+          <input id="versionInput" type="text" value="v1.0" placeholder="เช่น v1.0, v2.4.1"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">สถานะ</label>
+          <select id="statusInput" class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-white focus:outline-none focus:border-cyan-400">
+            <option value="Working" selected>Working (ใช้งานได้)</option>
+            <option value="Updated">Updated (อัปเดตใหม่)</option>
+            <option value="Keyless">Keyless (ไม่ต้องใช้คีย์)</option>
+            <option value="Testing">Testing (กำลังทดสอบ)</option>
+            <option value="Patched">Patched (ปิดปรับปรุง / รออัปเดต)</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">คำอธิบายสั้นๆ</label>
+          <input id="descInput" type="text" placeholder="เช่น รองรับทั้งมือถือและ PC, ฟาร์มไว, มีระบบกันเด้ง"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">โค้ดสคริปต์ (Lua / Loadstring) *</label>
+          <textarea id="codeInput" rows="6" required placeholder='loadstring(game:HttpGet("https://example.com/script.lua"))()'
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-xs sm:text-sm font-mono text-cyan-200 placeholder-slate-600 focus:outline-none focus:border-cyan-400"></textarea>
+        </div>
+
+        <div class="md:col-span-2 flex items-center justify-end gap-3 pt-1">
+          <button type="reset" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+            ล้างฟอร์ม
+          </button>
+          <button id="submitScriptBtn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+            เผยแพร่สคริปต์ทันที
+          </button>
+        </div>
+      </form>
     </section>
 
-    <!-- Stats Bar -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <div class="text-xs text-slate-400">สคริปต์ทั้งหมด</div>
-        <div id="statTotal" class="mt-1 font-mono text-2xl font-bold text-white">0</div>
+    <!-- Search, Filter & Stats Bar -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div class="lg:col-span-6 relative">
+          <input id="searchInput" type="search" oninput="renderScripts()" placeholder="ค้นหาชื่อเกม, ชื่อสคริปต์, ฟีเจอร์ หรือเวอร์ชัน..."
+            class="w-full px-4 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div class="lg:col-span-3">
+          <select id="gameFilter" onchange="renderScripts()" class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-white focus:outline-none focus:border-cyan-400">
+            <option value="ALL">ทุกเกม (All Games)</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <select id="statusFilter" onchange="renderScripts()" class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-white focus:outline-none focus:border-cyan-400">
+            <option value="ALL">ทุกสถานะ (All Status)</option>
+            <option value="Working">Working</option>
+            <option value="Updated">Updated</option>
+            <option value="Keyless">Keyless</option>
+            <option value="Testing">Testing</option>
+            <option value="Patched">Patched</option>
+          </select>
+        </div>
       </div>
-      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <div class="text-xs text-slate-400">สถานะทำงานปกติ</div>
-        <div id="statWorking" class="mt-1 font-mono text-2xl font-bold text-emerald-400">0</div>
-      </div>
-      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <div class="text-xs text-slate-400">ไม่ใช้คีย์ (No Key)</div>
-        <div id="statNoKey" class="mt-1 font-mono text-2xl font-bold text-cyan-400">0</div>
-      </div>
-      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <div class="text-xs text-slate-400">ระบบซิงก์</div>
-        <div id="statSync" class="mt-1 font-mono text-sm font-semibold text-amber-300">LOCAL</div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cyber-border/70 text-xs text-slate-400">
+        <div class="flex items-center gap-4 flex-wrap">
+          <span>สคริปต์ทั้งหมด: <strong id="totalCount" class="text-white font-mono">0</strong></span>
+          <span>เกมที่รองรับ: <strong id="gameCount" class="text-cyan-300 font-mono">0</strong></span>
+          <span>พร้อมใช้งาน: <strong id="workingCount" class="text-emerald-300 font-mono">0</strong></span>
+        </div>
+        <div class="font-mono text-[11px] text-slate-500">
+          SYNC MODE: <span id="modeLabel" class="text-cyan-400">FIRESTORE LIVE</span>
+        </div>
       </div>
     </section>
 
     <!-- Scripts Grid -->
-    <section>
-      <div id="scriptsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      <div id="emptyState" class="hidden rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 text-center">
-        <p class="text-sm text-slate-400">ยังไม่มีสคริปต์ที่ตรงกับเงื่อนไขการค้นหา</p>
-      </div>
-    </section>
+    <section id="scriptsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden glass-panel rounded-2xl p-10 text-center space-y-2">
+      <p class="font-display text-lg font-bold text-slate-200">ไม่พบสคริปต์ที่ตรงกับเงื่อนไข</p>
+      <p class="text-sm text-slate-400">ลองเปลี่ยนคำค้นหา ตัวกรองเกม หรือกดปุ่ม "เข้าสู่โหมดแอดมิน" เพื่อเพิ่มสคริปต์ใหม่</p>
+    </div>
   </main>
 
-  <!-- Admin Login Modal -->
-  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="font-display text-lg font-bold text-white">เข้าสู่ระบบแอดมิน</h2>
-        <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+  <!-- PIN Modal -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-sm rounded-2xl p-6 border border-cyber-border shadow-2xl space-y-4">
+      <div>
+        <h3 class="font-display text-lg font-bold text-white">ยืนยันรหัสแอดมิน</h3>
+        <p class="text-xs text-slate-400 mt-1">กรอกรหัส PIN 4 หลักเพื่อปลดล็อกหน้าเพิ่มและลบสคริปต์</p>
       </div>
-      <p class="text-xs text-slate-400 mb-4">กรอกรหัส PIN ของแอดมินเพื่อเปิดปุ่มเพิ่มและลบสคริปต์</p>
-      <form onsubmit="submitAdminPin(event)" class="space-y-4">
-        <input
-          id="adminPinInput"
-          type="password"
-          required
-          placeholder="กรอกรหัส PIN"
-          class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-sm text-white outline-none focus:border-cyan-400"
-        />
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeLoginModal()" class="rounded-xl border border-slate-700 px-4 py-2 text-xs text-slate-300 hover:bg-slate-800">
+
+      <form onsubmit="handlePinSubmit(event)" class="space-y-4">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="8" required placeholder="กรอกรหัส PIN"
+          class="w-full px-4 py-3 rounded-xl bg-cyber-bg border border-cyber-border text-center font-mono text-lg tracking-[0.35em] text-white placeholder:tracking-normal placeholder:text-sm focus:outline-none focus:border-cyan-400" />
+        <p id="pinError" class="hidden text-xs text-rose-400 text-center">รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง</p>
+
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
             ยกเลิก
           </button>
-          <button type="submit" class="rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-300">
-            ปลดล็อกโหมดแอดมิน
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950 cursor-pointer">
+            ปลดล็อก
           </button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Add Script Modal -->
-  <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="font-display text-lg font-bold text-white">เพิ่มสคริปต์ใหม่</h2>
-        <button type="button" onclick="closeAddModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-      <form onsubmit="submitNewScript(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">ชื่อสคริปต์</label>
-          <input id="scriptTitle" type="text" required placeholder="เช่น Blox Fruits Auto Farm" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ชื่อเกม / หมวดหมู่</label>
-            <input id="scriptGame" type="text" required placeholder="เช่น Roblox / General" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">สถานะ</label>
-            <select id="scriptStatus" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400">
-              <option value="Working">Working</option>
-              <option value="Update">Update</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">คำอธิบายฟีเจอร์</label>
-          <input id="scriptDesc" type="text" placeholder="เช่น ฟาร์มไว ไม่แล็ก รองรับมือถือ" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">โค้ดสคริปต์ (Lua / Loadstring)</label>
-          <textarea id="scriptCode" rows="4" required placeholder='loadstring(game:HttpGet("https://..."))()' class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-cyan-200 outline-none focus:border-cyan-400"></textarea>
-        </div>
-
-        <!-- Script Source Links (YouTube, Discord, TikTok) -->
-        <div class="space-y-2 pt-1">
-          <div class="text-xs text-slate-400">ลิงก์ของสคริปต์นี้ (ใส่หรือไม่ใส่ก็ได้)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="scriptYoutube" type="url" placeholder="ลิงก์ YouTube" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-rose-400" />
-            <input id="scriptDiscord" type="url" placeholder="ลิงก์ Discord" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-indigo-400" />
-            <input id="scriptTiktok" type="url" placeholder="ลิงก์ TikTok" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-pink-400" />
-          </div>
-        </div>
-
-        <label class="flex items-center gap-2 text-xs text-slate-300 pt-1">
-          <input id="scriptNoKey" type="checkbox" checked class="rounded border-slate-600 bg-slate-950 text-cyan-400" />
-          <span>ไม่ใช้คีย์ (No Key)</span>
-        </label>
-        <div class="flex justify-end gap-2 pt-3">
-          <button type="button" onclick="closeAddModal()" class="rounded-xl border border-slate-700 px-4 py-2 text-xs text-slate-300 hover:bg-slate-800">
-            ยกเลิก
-          </button>
-          <button type="submit" class="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-300">
-            เผยแพร่สคริปต์
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- View Code Modal -->
-  <div id="codeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-xl rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h2 id="codeModalTitle" class="font-display text-lg font-bold text-white">โค้ดสคริปต์</h2>
-        <button type="button" onclick="closeCodeModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-      <pre id="codeModalContent" class="code-scroll max-h-72 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-cyan-300"></pre>
-      <div class="mt-4 flex justify-end gap-2">
-        <button type="button" onclick="copyModalCode()" class="rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-300">
-          คัดลอกโค้ด
-        </button>
-      </div>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 rounded-xl border border-cyan-400/40 bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-xl">
-    <span id="toastText">สำเร็จ</span>
-  </div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 border border-cyan-400/40 text-sm text-white shadow-xl"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
     const ADMIN_PIN = "2014";
-    const STORAGE_KEY = "beta_script_hub_scripts_v2";
+    const COLLECTION_NAME = "beta_scripts";
+    const LOCAL_STORAGE_KEY = "beta_script_hub_local_v1";
 
-    // ลิงก์ TikTok ของคุณใส่ให้แล้ว ส่วน YouTube เปลี่ยนได้ตามต้องการ
-    const SOCIAL_LINKS = {
-      tiktok: "https://www.tiktok.com/@.jk1469",
-      youtube: "https://www.youtube.com/"
+    const firebaseConfig = {
+      apiKey: "AIzaSyA2u0-h-oHcq0v5n2Y8L9c8a5D1e2F3g4H5i6J",
+      authDomain: "beta-script-hub.firebaseapp.com",
+      projectId: "beta-script-hub",
+      storageBucket: "beta-script-hub.appspot.com",
+      messagingSenderId: "123456789012",
+      appId: "1:123456789012:web:abcdef1234567890"
     };
 
-    const DEFAULT_SCRIPTS = [
+    const SAMPLE_SCRIPTS = [
       {
-        id: "demo-1",
-        title: "BETA Universal Hub",
-        game: "Universal",
+        id: "sample-1",
+        gameName: "Blox Fruits",
+        scriptTitle: "Beta Hub Auto Farm & Boss",
+        version: "v2.5",
         status: "Working",
-        noKey: true,
-        desc: "สคริปต์พื้นฐานใช้งานทั่วไป คัดลอกไปทดสอบระบบได้ทันที",
-        code: 'print("BETA SCRIPT HUB LOADED")',
-        youtube: "",
-        discord: "",
-        tiktok: ""
+        description: "ออโต้ฟาร์มเวล เก็บกล่อง และตีบอสอัตโนมัติ รองรับทั้งมือถือและคอม",
+        code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/example/beta-hub/main/bloxfruits.lua"))()',
+        createdAt: Date.now() - 3600 * 1000 * 5
+      },
+      {
+        id: "sample-2",
+        gameName: "King Legacy",
+        scriptTitle: "Fast Attack + Auto Raid",
+        version: "v1.8",
+        status: "Keyless",
+        description: "ไม่ต้องทำคีย์ โจมตีไว ฟาร์มลงดันง่าย",
+        code: 'loadstring(game:HttpGet("https://raw.githubusercontent.com/example/beta-hub/main/kinglegacy.lua"))()',
+        createdAt: Date.now() - 3600 * 1000 * 2
       }
     ];
 
-    let scripts = loadScripts();
-    let selectedCategory = "ทั้งหมด";
-    let onlyNoKey = false;
-    let isAdmin = false;
-    let toastTimer = null;
+    let scripts = [];
+    let isAdmin = sessionStorage.getItem("beta_hub_admin") === "1";
+    let useFirestore = false;
+    let db = null;
+    let unsubscribeSnapshot = null;
 
-    function applyCreatorLinks() {
-      const tt = document.getElementById("creatorTiktokLink");
-      const yt = document.getElementById("creatorYoutubeLink");
-      if (tt && SOCIAL_LINKS.tiktok) tt.href = SOCIAL_LINKS.tiktok;
-      if (yt && SOCIAL_LINKS.youtube) yt.href = SOCIAL_LINKS.youtube;
-    }
-
-    function sanitizeUrl(url) {
-      const trimmed = String(url || "").trim();
-      if (!trimmed) return "";
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      return "https://" + trimmed;
-    }
-
-    function loadScripts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [...DEFAULT_SCRIPTS];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [...DEFAULT_SCRIPTS];
-      } catch {
-        return [...DEFAULT_SCRIPTS];
-      }
-    }
-
-    function saveScripts() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(scripts));
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toastText").textContent = message;
-      toast.classList.remove("translate-y-20", "opacity-0", "pointer-events-none");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add("translate-y-20", "opacity-0", "pointer-events-none");
-      }, 2400);
-    }
-
-    function escapeHtml(str) {
+    function escapeHtml(str = "") {
       return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -388,224 +302,173 @@
         .replace(/'/g, "&#039;");
     }
 
-    function handleAdminButton() {
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-sm text-white shadow-xl border ${
+        isError
+          ? "bg-rose-950/95 border-rose-500/50 text-rose-100"
+          : "bg-slate-900/95 border-cyan-400/50 text-cyan-100"
+      }`;
+      toast.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2800);
+    }
+
+    function setSyncStatus(mode, text, subtext) {
+      const badge = document.getElementById("syncBadge");
+      const dot = document.getElementById("syncDot");
+      const syncText = document.getElementById("syncText");
+      const syncSubtext = document.getElementById("syncSubtext");
+      const modeLabel = document.getElementById("modeLabel");
+
+      syncText.textContent = text;
+      syncSubtext.textContent = subtext;
+
+      if (mode === "live") {
+        useFirestore = true;
+        badge.className = "inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        modeLabel.textContent = "FIRESTORE LIVE";
+        modeLabel.className = "text-emerald-400";
+      } else {
+        useFirestore = false;
+        badge.className = "inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        modeLabel.textContent = "LOCAL FALLBACK";
+        modeLabel.className = "text-amber-400";
+      }
+    }
+
+    function getLocalScripts() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(SAMPLE_SCRIPTS));
+          return [...SAMPLE_SCRIPTS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...SAMPLE_SCRIPTS];
+      } catch {
+        return [...SAMPLE_SCRIPTS];
+      }
+    }
+
+    function saveLocalScripts(list) {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function updateAdminUI() {
+      const panel = document.getElementById("adminPanel");
+      const pill = document.getElementById("adminStatusPill");
+      const btn = document.getElementById("adminToggleBtn");
+
       if (isAdmin) {
-        isAdmin = false;
-        syncAdminUI();
-        showToast("ออกจากโหมดแอดมินแล้ว");
+        panel.classList.remove("hidden");
+        pill.classList.remove("hidden");
+        btn.textContent = "แผงแอดมินเปิดอยู่";
+        btn.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 transition cursor-pointer";
+      } else {
+        panel.classList.add("hidden");
+        pill.classList.add("hidden");
+        btn.textContent = "เข้าสู่โหมดแอดมิน";
+        btn.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600/70 transition cursor-pointer";
+      }
+      renderScripts();
+    }
+
+    window.handleAdminButtonClick = function () {
+      if (isAdmin) {
+        document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth" });
         return;
       }
-      const modal = document.getElementById("loginModal");
-      const input = document.getElementById("adminPinInput");
-      if (modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      }
-      if (input) {
-        input.value = "";
-        input.focus();
-      }
-    }
+      document.getElementById("pinError").classList.add("hidden");
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("pinInput").focus(), 50);
+    };
 
-    function closeLoginModal() {
-      const modal = document.getElementById("loginModal");
-      if (modal) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-    }
+    window.closePinModal = function () {
+      document.getElementById("pinModal").classList.add("hidden");
+    };
 
-    function submitAdminPin(e) {
+    window.handlePinSubmit = function (e) {
       e.preventDefault();
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin === ADMIN_PIN) {
+      const inputVal = document.getElementById("pinInput").value.trim();
+      if (inputVal === ADMIN_PIN) {
         isAdmin = true;
-        closeLoginModal();
-        syncAdminUI();
+        sessionStorage.setItem("beta_hub_admin", "1");
+        closePinModal();
+        updateAdminUI();
         showToast("ปลดล็อกโหมดแอดมินสำเร็จ");
       } else {
-        showToast("รหัส PIN ไม่ถูกต้อง");
+        document.getElementById("pinError").classList.remove("hidden");
+      }
+    };
+
+    window.lockAdminMode = function () {
+      isAdmin = false;
+      sessionStorage.removeItem("beta_hub_admin");
+      updateAdminUI();
+      showToast("ออกจากโหมดแอดมินแล้ว");
+    };
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case "Working":
+          return `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Working</span>`;
+        case "Updated":
+          return `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Updated</span>`;
+        case "Keyless":
+          return `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/30">Keyless</span>`;
+        case "Testing":
+          return `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Testing</span>`;
+        case "Patched":
+          return `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Patched</span>`;
+        default:
+          return `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-700/50 text-slate-300 border border-slate-600">${escapeHtml(status)}</span>`;
       }
     }
 
-    function openAddModal() {
-      if (!isAdmin) return;
-      const modal = document.getElementById("addModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
+    function updateGameFilterOptions() {
+      const select = document.getElementById("gameFilter");
+      const currentValue = select.value;
+      const games = [...new Set(scripts.map((s) => s.gameName).filter(Boolean))].sort((a, b) => a.localeCompare(b, "th"));
 
-    function closeAddModal() {
-      const modal = document.getElementById("addModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
+      select.innerHTML = `<option value="ALL">ทุกเกม (All Games)</option>` +
+        games.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
 
-    function submitNewScript(e) {
-      e.preventDefault();
-      if (!isAdmin) return;
-
-      const title = document.getElementById("scriptTitle").value.trim();
-      const game = document.getElementById("scriptGame").value.trim() || "General";
-      const status = document.getElementById("scriptStatus").value;
-      const desc = document.getElementById("scriptDesc").value.trim() || "อัปเดตโดยแอดมิน BETA SCRIPT HUB";
-      const code = document.getElementById("scriptCode").value;
-      const youtube = sanitizeUrl(document.getElementById("scriptYoutube").value);
-      const discord = sanitizeUrl(document.getElementById("scriptDiscord").value);
-      const tiktok = sanitizeUrl(document.getElementById("scriptTiktok").value);
-      const noKey = document.getElementById("scriptNoKey").checked;
-
-      scripts.unshift({
-        id: String(Date.now()),
-        title,
-        game,
-        status,
-        noKey,
-        desc,
-        code,
-        youtube,
-        discord,
-        tiktok
-      });
-
-      saveScripts();
-      e.target.reset();
-      document.getElementById("scriptNoKey").checked = true;
-      closeAddModal();
-      renderCategoryTabs();
-      renderScripts();
-      showToast("เพิ่มสคริปต์เรียบร้อยแล้ว");
-    }
-
-    function deleteScript(id) {
-      if (!isAdmin) return;
-      scripts = scripts.filter((item) => item.id !== id);
-      saveScripts();
-      renderCategoryTabs();
-      renderScripts();
-      showToast("ลบสคริปต์แล้ว");
-    }
-
-    function openCodeModal(id) {
-      const item = scripts.find((s) => s.id === id);
-      if (!item) return;
-      document.getElementById("codeModalTitle").textContent = item.title;
-      document.getElementById("codeModalContent").textContent = item.code;
-      const modal = document.getElementById("codeModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeCodeModal() {
-      const modal = document.getElementById("codeModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function copyText(text, successMsg = "คัดลอกโค้ดแล้ว") {
-      navigator.clipboard?.writeText(text).catch(() => {});
-      showToast(successMsg);
-    }
-
-    function copyModalCode() {
-      const code = document.getElementById("codeModalContent").textContent;
-      copyText(code, "คัดลอกสคริปต์เรียบร้อย");
-    }
-
-    function toggleNoKeyFilter() {
-      onlyNoKey = !onlyNoKey;
-      const btn = document.getElementById("noKeyFilterBtn");
-      const dot = document.getElementById("noKeyDot");
-      if (onlyNoKey) {
-        btn.classList.add("border-emerald-400/60", "bg-emerald-500/15", "text-emerald-300");
-        dot.classList.remove("bg-slate-500");
-        dot.classList.add("bg-emerald-400");
-      } else {
-        btn.classList.remove("border-emerald-400/60", "bg-emerald-500/15", "text-emerald-300");
-        dot.classList.remove("bg-emerald-400");
-        dot.classList.add("bg-slate-500");
+      if ([...select.options].some((opt) => opt.value === currentValue)) {
+        select.value = currentValue;
       }
-      renderScripts();
     }
 
-    function renderCategoryTabs() {
-      const container = document.getElementById("categoryTabs");
-      const games = ["ทั้งหมด", ...new Set(scripts.map((s) => s.game).filter(Boolean))];
-      if (!games.includes(selectedCategory)) selectedCategory = "ทั้งหมด";
+    function updateStats() {
+      const uniqueGames = new Set(scripts.map((s) => (s.gameName || "").trim().toLowerCase()).filter(Boolean));
+      const workingTotal = scripts.filter((s) => ["Working", "Updated", "Keyless"].includes(s.status)).length;
 
-      container.innerHTML = games
-        .map((game) => {
-          const active = selectedCategory === game;
-          return `
-            <button
-              type="button"
-              onclick="selectCategory('${escapeHtml(game)}')"
-              class="rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                active
-                  ? "border-cyan-400 bg-cyan-400 text-slate-950 font-semibold"
-                  : "border-slate-800 bg-slate-950/80 text-slate-300 hover:border-slate-700"
-              }"
-            >
-              ${escapeHtml(game)}
-            </button>
-          `;
-        })
-        .join("");
+      document.getElementById("totalCount").textContent = scripts.length;
+      document.getElementById("gameCount").textContent = uniqueGames.size;
+      document.getElementById("workingCount").textContent = workingTotal;
     }
 
-    function selectCategory(game) {
-      selectedCategory = game;
-      renderCategoryTabs();
-      renderScripts();
-    }
+    window.renderScripts = function () {
+      updateGameFilterOptions();
+      updateStats();
 
-    function renderScriptLinks(item) {
-      const buttons = [];
-      if (item.youtube) {
-        buttons.push(`
-          <a href="${escapeHtml(item.youtube)}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20">
-            YouTube
-          </a>
-        `);
-      }
-      if (item.discord) {
-        buttons.push(`
-          <a href="${escapeHtml(item.discord)}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-semibold text-indigo-300 hover:bg-indigo-500/20">
-            Discord
-          </a>
-        `);
-      }
-      if (item.tiktok) {
-        buttons.push(`
-          <a href="${escapeHtml(item.tiktok)}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-pink-500/35 bg-pink-500/10 px-2.5 py-1 text-[11px] font-semibold text-pink-300 hover:bg-pink-500/20">
-            TikTok
-          </a>
-        `);
-      }
-      if (buttons.length === 0) return "";
-      return `<div class="mt-3 flex flex-wrap gap-1.5">${buttons.join("")}</div>`;
-    }
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const gameFilter = document.getElementById("gameFilter").value;
+      const statusFilter = document.getElementById("statusFilter").value;
 
-    function renderScripts() {
-      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
       const filtered = scripts.filter((item) => {
-        const matchCat = selectedCategory === "ทั้งหมด" || item.game === selectedCategory;
-        const matchKey = !onlyNoKey || Boolean(item.noKey);
-        const matchQuery =
-          !q ||
-          item.title.toLowerCase().includes(q) ||
-          item.game.toLowerCase().includes(q) ||
-          item.desc.toLowerCase().includes(q);
-        return matchCat && matchKey && matchQuery;
+        const matchesGame = gameFilter === "ALL" || item.gameName === gameFilter;
+        const matchesStatus = statusFilter === "ALL" || item.status === statusFilter;
+        const haystack = `${item.gameName || ""} ${item.scriptTitle || ""} ${item.version || ""} ${item.description || ""}`.toLowerCase();
+        const matchesSearch = !search || haystack.includes(search);
+        return matchesGame && matchesStatus && matchesSearch;
       });
-
-      document.getElementById("statTotal").textContent = String(scripts.length);
-      document.getElementById("statWorking").textContent = String(
-        scripts.filter((s) => s.status === "Working").length
-      );
-      document.getElementById("statNoKey").textContent = String(
-        scripts.filter((s) => s.noKey).length
-      );
 
       const grid = document.getElementById("scriptsGrid");
       const empty = document.getElementById("emptyState");
@@ -617,102 +480,167 @@
       }
 
       empty.classList.add("hidden");
-      grid.innerHTML = filtered
-        .map((item) => {
-          const isWorking = item.status === "Working";
-          return `
-            <article class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-5 transition hover:border-cyan-400/40">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-medium text-cyan-300">
-                    ${escapeHtml(item.game)}
+      grid.innerHTML = filtered.map((item) => {
+        const dateText = item.createdAt
+          ? new Date(item.createdAt).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" })
+          : "";
+
+        return `
+          <article class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4 border border-cyber-border hover:border-cyan-500/40 transition">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <span class="inline-block text-xs font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-2.5 py-0.5 rounded-md">
+                    ${escapeHtml(item.gameName)}
                   </span>
-                  <div class="flex items-center gap-1.5">
-                    ${
-                      item.noKey
-                        ? '<span class="rounded-md border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">No Key</span>'
-                        : '<span class="rounded-md border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300">Key</span>'
-                    }
-                    <span class="rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                      isWorking
-                        ? "bg-emerald-500/15 text-emerald-300"
-                        : "bg-pink-500/15 text-pink-300"
-                    }">
-                      ${escapeHtml(item.status)}
-                    </span>
-                  </div>
+                  <h3 class="font-display text-lg font-bold text-white leading-snug">
+                    ${escapeHtml(item.scriptTitle)}
+                  </h3>
                 </div>
-
-                <h2 class="font-display text-lg font-bold text-white">${escapeHtml(item.title)}</h2>
-                <p class="mt-1.5 text-xs text-slate-400 leading-relaxed">${escapeHtml(item.desc)}</p>
-                ${renderScriptLinks(item)}
-
-                <pre class="code-scroll mt-3 max-h-24 overflow-auto rounded-xl border border-slate-800/90 bg-slate-950 p-3 font-mono text-[11px] text-slate-300">${escapeHtml(item.code)}</pre>
+                ${getStatusBadge(item.status)}
               </div>
 
-              <div class="mt-4 flex items-center gap-2 pt-2 border-t border-slate-800/80">
-                <button
-                  type="button"
-                  onclick="openCodeModal('${escapeHtml(item.id)}')"
-                  class="rounded-xl border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
-                >
-                  ดูโค้ด
-                </button>
-                <button
-                  type="button"
-                  onclick="copyText(decodeURIComponent('${encodeURIComponent(item.code)}'))"
-                  class="flex-1 rounded-xl bg-cyan-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-300"
-                >
-                  คัดลอกสคริปต์
-                </button>
-                ${
-                  isAdmin
-                    ? `<button
-                        type="button"
-                        onclick="deleteScript('${escapeHtml(item.id)}')"
-                        class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
-                      >
-                        ลบ
-                      </button>`
-                    : ""
-                }
+              <div class="flex items-center gap-3 text-xs font-mono text-slate-400">
+                <span>VER: <strong class="text-slate-200">${escapeHtml(item.version || "v1.0")}</strong></span>
+                ${dateText ? `<span>• ${escapeHtml(dateText)}</span>` : ""}
               </div>
-            </article>
-          `;
-        })
-        .join("");
-    }
 
-    function syncAdminUI() {
-      document.getElementById("adminBadge").classList.toggle("hidden", !isAdmin);
-      document.getElementById("addScriptBtn").classList.toggle("hidden", !isAdmin);
-      document.getElementById("addScriptBtn").classList.toggle("flex", isAdmin);
-      document.getElementById("adminBtnLabel").textContent = isAdmin ? "ออกจากแอดมิน" : "แอดมิน";
-      renderScripts();
-    }
+              ${item.description ? `<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(item.description)}</p>` : ""}
 
-    ["loginModal", "codeModal", "addModal"].forEach((id) => {
-      document.getElementById(id).addEventListener("click", (e) => {
-        if (e.target.id === id) {
-          if (id === "loginModal") closeLoginModal();
-          else if (id === "codeModal") closeCodeModal();
-          else closeAddModal();
-        }
-      });
-    });
+              <pre class="script-code rounded-xl bg-cyber-bg border border-cyber-border p-3 text-xs font-mono text-cyan-200"><code>${escapeHtml(item.code)}</code></pre>
+            </div>
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeLoginModal();
-        closeCodeModal();
-        closeAddModal();
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-cyber-border/70">
+              <button onclick="copyScriptCode('${escapeHtml(item.id)}')" class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition cursor-pointer">
+                คัดลอกสคริปต์
+              </button>
+              ${isAdmin ? `
+                <button onclick="handleDeleteScript('${escapeHtml(item.id)}')" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer">
+                  ลบ
+                </button>
+              ` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    };
+
+    window.copyScriptCode = async function (id) {
+      const target = scripts.find((s) => String(s.id) === String(id));
+      if (!target) return;
+
+      try {
+        await navigator.clipboard.writeText(target.code);
+        showToast(`คัดลอก "${target.scriptTitle}" แล้ว`);
+      } catch {
+        const temp = document.createElement("textarea");
+        temp.value = target.code;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast(`คัดลอก "${target.scriptTitle}" แล้ว`);
       }
-    });
+    };
 
-    applyCreatorLinks();
-    syncAdminUI();
-    renderCategoryTabs();
-    renderScripts();
+    window.handleAddScript = async function (e) {
+      e.preventDefault();
+      if (!isAdmin) {
+        showToast("กรุณาเข้าสู่โหมดแอดมินก่อน", true);
+        return;
+      }
+
+      const newItem = {
+        gameName: document.getElementById("gameNameInput").value.trim(),
+        scriptTitle: document.getElementById("scriptTitleInput").value.trim(),
+        version: document.getElementById("versionInput").value.trim() || "v1.0",
+        status: document.getElementById("statusInput").value,
+        description: document.getElementById("descInput").value.trim(),
+        code: document.getElementById("codeInput").value.trim(),
+        createdAt: Date.now()
+      };
+
+      if (!newItem.gameName || !newItem.scriptTitle || !newItem.code) {
+        showToast("กรอกข้อมูลที่จำเป็นให้ครบ", true);
+        return;
+      }
+
+      const submitBtn = document.getElementById("submitScriptBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "กำลังเผยแพร่...";
+
+      try {
+        if (useFirestore && db) {
+          await addDoc(collection(db, COLLECTION_NAME), newItem);
+        } else {
+          const localList = [{ ...newItem, id: "local-" + Date.now() }, ...getLocalScripts()];
+          saveLocalScripts(localList);
+          scripts = localList;
+          renderScripts();
+        }
+        document.getElementById("scriptForm").reset();
+        document.getElementById("versionInput").value = "v1.0";
+        showToast("เผยแพร่สคริปต์เรียบร้อยแล้ว");
+      } catch (err) {
+        console.error(err);
+        showToast("เกิดข้อผิดพลาดในการบันทึกสคริปต์", true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "เผยแพร่สคริปต์ทันที";
+      }
+    };
+
+    window.handleDeleteScript = async function (id) {
+      if (!isAdmin) return;
+      if (!confirm("ต้องการลบสคริปต์นี้ใช่หรือไม่?")) return;
+
+      try {
+        if (useFirestore && db) {
+          await deleteDoc(doc(db, COLLECTION_NAME, id));
+        } else {
+          const updated = getLocalScripts().filter((s) => String(s.id) !== String(id));
+          saveLocalScripts(updated);
+          scripts = updated;
+          renderScripts();
+        }
+        showToast("ลบสคริปต์เรียบร้อยแล้ว");
+      } catch (err) {
+        console.error(err);
+        showToast("ลบสคริปต์ไม่สำเร็จ", true);
+      }
+    };
+
+    function startRealtimeSync() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        const q = query(collection(db, COLLECTION_NAME), orderBy("createdAt", "desc"));
+
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        unsubscribeSnapshot = onSnapshot(
+          q,
+          (snapshot) => {
+            scripts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+            setSyncStatus("live", "ซิงก์สดผ่าน Firestore แล้ว", "อัปเดตข้อมูลแบบเรียลไทม์ผ่าน Cloud Firestore");
+            renderScripts();
+          },
+          (error) => {
+            console.warn("Firestore snapshot fallback:", error);
+            scripts = getLocalScripts();
+            setSyncStatus("local", "โหมดสำรองในเครื่อง", "ตรวจสอบ Firestore Rules หรือการเชื่อมต่ออินเทอร์เน็ต");
+            renderScripts();
+          }
+        );
+      } catch (err) {
+        console.warn("Firebase init fallback:", err);
+        scripts = getLocalScripts();
+        setSyncStatus("local", "โหมดสำรองในเครื่อง", "กำลังใช้งานข้อมูลสำรองในเบราว์เซอร์");
+        renderScripts();
+      }
+    }
+
+    updateAdminUI();
+    startRealtimeSync();
   </script>
 </body>
 </html>
